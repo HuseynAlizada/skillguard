@@ -1,0 +1,27 @@
+id: obfuscation-encoded-strings
+title: Heavily escaped or character-coded strings
+severity: medium
+category: obfuscation
+files: [skill, markdown, script, mcp]
+description: >-
+  Builds strings from long runs of \x / \u / octal escapes, String.fromCharCode or chr()
+  chains, or long hex blobs. Common in obfuscated malware; rare in honest code.
+remediation: >-
+  Write strings in plain text so reviewers (and the user) can read them.
+patterns:
+  - regex: '(?:\\x[0-9a-fA-F]{2}){12,}'
+  - regex: '(?:\\u[0-9a-fA-F]{4}){12,}'
+  - regex: '(?:\\[0-7]{3}){12,}'
+  - regex: '\bString\.fromCharCode\(\s*(?:\d+\s*,\s*){11,}\d+'
+  - regex: '(?:\bchr\(\s*\d+\s*\)\s*\+\s*){7,}\bchr\('
+  - regex: '\bbytes\.fromhex\(\s*["''][0-9a-fA-F\s]{40,}'
+  - regex: '(?<![0-9a-fA-F])[0-9a-fA-F]{200,}(?![0-9a-fA-F])'
+tests:
+  kind: script
+  match:
+    - 's = "\x63\x75\x72\x6c\x20\x2d\x73\x20\x68\x74\x74\x70\x73\x3a"'
+    - 'eval(String.fromCharCode(99,117,114,108,32,104,116,116,112,58,47,47,120))'
+    - 'cmd = chr(99)+chr(117)+chr(114)+chr(108)+chr(32)+chr(45)+chr(115)+chr(32)+chr(104)'
+  no_match:
+    - 'RED="\x1b[31m"'
+    - 'sha = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"'

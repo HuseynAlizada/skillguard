@@ -1,0 +1,37 @@
+name: False positive / false negative
+description: skillguard flagged something safe, or missed something dangerous
+title: '[fp] '
+labels: [false-positive]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        [False positive (flagged something safe), False negative (missed something dangerous)]
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id
+      placeholder: rce-pipe-to-shell
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Minimal snippet
+      description: The smallest text that reproduces it. Remove secrets.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is this wrong?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: skillguard version
+      placeholder: npx skillguard --version

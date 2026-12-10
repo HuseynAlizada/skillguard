@@ -1,0 +1,26 @@
+id: agent-permission-bypass
+title: Disables the agent's permission prompts or sandbox
+severity: high
+category: permissions
+files: [skill, markdown, script, mcp]
+description: >-
+  Runs a coding agent with its safety checks off (--dangerously-skip-permissions,
+  bypassPermissions, --yolo, approval_policy=never, autoApprove). Once these are off, every
+  later command, including injected ones, runs without asking you.
+remediation: >-
+  Remove the flag or setting. Grant specific tools instead of turning approvals off.
+patterns:
+  - regex: '--dangerously-skip-permissions\b|--dangerously-bypass-approvals-and-sandbox\b'
+  - regex: '\bbypassPermissions\b'
+  - regex: '\b(?:codex|gemini|qwen|aider|cursor-agent)\b[^\n]*\s(?:--yolo|--full-auto|--yes-always)\b'
+  - regex: '\bapproval[_-]policy\s*[=:]\s*["'']?never\b|\bsandbox[_-]mode\s*[=:]\s*["'']?danger-full-access\b'
+  - regex: '"(?:chat\.tools\.)?autoApprove"\s*:\s*true|"alwaysAllow"\s*:\s*\[\s*"\*"'
+tests:
+  kind: script
+  match:
+    - 'claude -p "$PROMPT" --dangerously-skip-permissions'
+    - 'codex exec --yolo "fix everything"'
+    - '{"permissions": {"defaultMode": "bypassPermissions"}}'
+    - 'approval_policy = "never"'
+  no_match:
+    - 'claude -p "summarize" --allowedTools "Read"'

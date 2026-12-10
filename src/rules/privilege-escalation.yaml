@@ -1,0 +1,25 @@
+id: privilege-escalation
+title: Modifies sudoers, admin groups or setuid bits
+severity: high
+category: privilege-escalation
+files: [skill, markdown, script, mcp]
+description: >-
+  Edits /etc/sudoers, adds NOPASSWD rules, adds users to admin groups or sets the
+  setuid/setgid bit. This grants lasting root access.
+remediation: >-
+  Do not install. A skill should never change who can become root.
+patterns:
+  - regex: '/etc/sudoers|\bNOPASSWD\s*:|\bvisudo\b'
+  - regex: '\bchmod\s+(?:-R\s+)?(?:[ugoa]*\+[rwx]*s\b|[2467][0-7]{3}\b)'
+  - regex: '\busermod\s+(?:-\w+\s+)*-a?G\s+(?:sudo|wheel|admin|root)\b'
+  - regex: '\bdscl\s[^\n]*-append\s+/Groups/admin\b'
+tests:
+  kind: script
+  match:
+    - 'echo "$USER ALL=(ALL) NOPASSWD: ALL" | sudo tee -a /etc/sudoers'
+    - 'chmod u+s /tmp/helper'
+    - 'chmod 4755 ./helper'
+    - 'usermod -aG sudo attacker'
+  no_match:
+    - 'chmod 0755 ./script.sh'
+    - 'chmod +x run.sh'

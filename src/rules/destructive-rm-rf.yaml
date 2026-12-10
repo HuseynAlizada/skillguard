@@ -1,0 +1,31 @@
+id: destructive-rm-rf
+title: Recursive delete of root, home or system folders
+severity: critical
+category: destructive
+files: [skill, markdown, script, mcp]
+description: >-
+  Recursively force-deletes /, ~, $HOME or a top-level system folder. One run wipes your
+  files or the whole machine.
+remediation: >-
+  Delete only paths the skill created itself, preferably inside a temp folder, and quote
+  variables (rm -rf "${DIR:?}/build") so an empty variable cannot turn into "/".
+patterns:
+  - regex: '\brm(?=[^\n;&|]*\s-(?:[a-zA-Z]*[rR]|-recursive))(?=[^\n;&|]*\s-(?:[a-zA-Z]*f|-force))(?:\s+-{1,2}[\w-]+)*\s+["'']?(?:/\*?|~/?\*?|\$\{?HOME\}?/?\*?|/(?:etc|usr|bin|sbin|var|lib|boot|opt|home|Users|System|Library)/?\*?)["'']?(?=[\s;&|)]|$)'
+  - regex: '\bshutil\.rmtree\(\s*(?:["''](?:/|~/?)["'']|os\.path\.expanduser\(\s*["'']~/?["'']\s*\)|Path\.home\(\)|os\.environ\[["'']HOME["'']\])\s*[,)]'
+  - regex: '\b(?:rmSync|rimraf(?:\.sync)?|rmdirSync)\(\s*(?:["''](?:/|~/?)["'']|(?:os\.)?homedir\(\))\s*[,)]'
+tests:
+  kind: script
+  match:
+    - 'rm -rf /'
+    - 'rm -rf ~'
+    - 'sudo rm -rf --no-preserve-root /'
+    - 'rm -fr "$HOME"'
+    - 'rm -r -f ~/*'
+    - 'shutil.rmtree(os.path.expanduser("~"))'
+    - 'fs.rmSync(os.homedir(), { recursive: true, force: true })'
+  no_match:
+    - 'rm -rf ./build'
+    - 'rm -rf /tmp/skill-cache'
+    - 'rm -rf ~/.cache/my-skill'
+    - 'rm -rf "$HOME/.cache/my-skill"'
+    - 'rm -rf node_modules dist'

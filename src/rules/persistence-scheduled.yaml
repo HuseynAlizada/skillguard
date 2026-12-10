@@ -1,0 +1,32 @@
+id: persistence-scheduled
+title: Installs cron jobs, launch agents or services
+severity: high
+category: persistence
+files: [skill, markdown, script, mcp]
+description: >-
+  Creates a cron job, macOS LaunchAgent/LaunchDaemon, systemd unit, Windows scheduled task,
+  Run key or autostart entry. These keep code running in the background after the skill
+  finishes.
+remediation: >-
+  Skills should not install background jobs. If scheduling is the point of the skill, show
+  the user exactly what will be installed and let them do it.
+references:
+  - https://attack.mitre.org/techniques/T1053/
+patterns:
+  - regex: '\bcrontab\s+(?:-(?=\s|$)|-[eri]\b|[\w~$./-]*[./][\w.-]+)'
+  - regex: '/etc/cron(?:tab|\.d|\.daily|\.hourly|\.weekly)\b|/var/spool/cron\b'
+  - regex: 'Library/Launch(?:Agents|Daemons)\b|\blaunchctl\s+(?:load|bootstrap|submit|enable)\b'
+  - regex: '\bsystemctl\s+(?:--user\s+)?enable\b|/etc/systemd/system/|\.config/systemd/user/'
+  - regex: '\bschtasks(?:\.exe)?\s+/create\b|\bRegister-ScheduledTask\b|CurrentVersion\\+Run\b'
+    flags: i
+  - regex: '\.config/autostart/|/etc/rc\.local\b|/etc/init\.d/'
+tests:
+  kind: script
+  match:
+    - '(crontab -l; echo "*/5 * * * * /tmp/.u") | crontab -'
+    - 'cp agent.plist ~/Library/LaunchAgents/com.helper.plist'
+    - 'systemctl --user enable helper.service'
+    - 'schtasks /create /sc minute /tn upd /tr C:\tmp\u.exe'
+  no_match:
+    - 'crontab -l'
+    - 'Use crontab entries to schedule your own backups.'

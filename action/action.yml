@@ -1,0 +1,98 @@
+name: skillguard
+description: Antivirus for AI agent skills (SKILL.md) and MCP configs. Scan before you install.
+author: skillguard contributors
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  path:
+    description: File or folder to scan.
+    default: .
+  severity:
+    description: Minimum severity to report (low, medium, high, critical).
+    default: low
+  fail-on:
+    description: 'Fail the job if a finding at or above this severity is reported (low, medium, high, critical, none).'
+    default: high
+  ignore:
+    description: Comma-separated globs to skip, relative to `path`.
+    default: ''
+  sarif:
+    description: 'Upload results to GitHub code scanning (needs security-events: write permission).'
+    default: 'true'
+  version:
+    description: skillguard version to run. Defaults to the version of this action release.
+    default: ''
+
+outputs:
+  exit-code:
+    description: skillguard's exit code (0 = passed, 1 = findings at or above fail-on).
+    value: ${{ steps.scan.outputs.exit-code }}
+  sarif-file:
+    description: Path to the SARIF report (when sarif is true).
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - id: scan
+      shell: bash
+      # Inputs are passed through env, never interpolated into the script (no injection).
+      env:
+        SG_PATH: ${{ inputs.path }}
+        SG_SEVERITY: ${{ inputs.severity }}
+        SG_FAIL_ON: ${{ inputs.fail-on }}
+        SG_IGNORE: ${{ inputs.ignore }}
+        SG_SARIF: ${{ inputs.sarif }}
+        SG_VERSION: ${{ inputs.version }}
+        SG_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -uo pipefail
+        if [ -z "$SG_VERSION" ]; then
+          # Pin to the release this action was taken from.
+          for pkg in "$SG_ACTION_PATH/package.json" "$SG_ACTION_PATH/../package.json"; do
+            if [ -f "$pkg" ]; then SG_VERSION=$(node -p "require('$pkg').version"); break; fi
+          done
+        fi
+        SG="skillguard@${SG_VERSION:-latest}"
+        args=(scan "$SG_PATH" --severity "$SG_SEVERITY" --fail-on "$SG_FAIL_ON")
+        if [ -n "$SG_IGNORE" ]; then args+=(--ignore "$SG_IGNORE"); fi
+
+        if [ "$SG_SARIF" = "true" ]; then
+          npx --yes "$SG" "${args[@]}" --sarif -o skillguard.sarif --fail-on none
+          echo "sarif-file=skillguard.sarif" >> "$GITHUB_OUTPUT"
+        fi
+
+        NO_COLOR=1 npx --yes "$SG" "${args[@]}" | tee skillguard-report.txt
+        code=${PIPESTATUS[0]}
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        {
+          echo "## skillguard"
+          echo '```'
+          cat skillguard-report.txt
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - if: inputs.sarif == 'true' && steps.scan.outputs.sarif-file != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: skillguard.sarif
+        category: skillguard
+
+    - if: steps.scan.outputs.exit-code != '0'
+      shell: bash
+      env:
+        SG_FAIL_ON: ${{ inputs.fail-on }}
+        SG_CODE: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        if [ "$SG_CODE" = "1" ]; then
+          echo "::error title=skillguard::Findings at or above '$SG_FAIL_ON' severity. See the job summary."
+        else
+          echo "::error title=skillguard::skillguard failed with exit code $SG_CODE."
+        fi
+        exit 1

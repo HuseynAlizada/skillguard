@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [20, 22, 24]
+        exclude:
+          - os: macos-latest
+            node: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Smoke test the built CLI
+        run: |
+          node dist/cli.js --version
+          node dist/cli.js rules > /dev/null
+          # Clean fixtures must pass even at the strictest threshold.
+          node dist/cli.js scan fixtures/clean --fail-on low
+          # Malicious fixtures must fail.
+          if node dist/cli.js scan fixtures/malicious --fail-on critical --quiet; then
+            echo "expected malicious fixtures to fail" && exit 1
+          fi
+          node dist/cli.js scan fixtures --sarif -o skillguard.sarif
+          node -e "const s=require('./skillguard.sarif');if(!s.runs[0].results.length)process.exit(1)"
+
+      - name: Package contents
+        if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+        run: npm pack --dry-run

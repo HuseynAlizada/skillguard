@@ -1,0 +1,32 @@
+id: persistence-shell-rc
+title: Modifies shell startup files
+severity: high
+category: persistence
+files: [skill, markdown, script, mcp]
+description: >-
+  Writes to ~/.bashrc, ~/.zshrc, ~/.profile or similar. Code added there runs in every new
+  terminal, long after the skill is gone, which makes it a classic persistence technique.
+  Adding a PATH entry or a tool's official init line is ignored.
+remediation: >-
+  Do not edit shell startup files from a skill. Print the line and ask the user to add it
+  themselves if it is really needed.
+references:
+  - https://attack.mitre.org/techniques/T1546/004/
+patterns:
+  - regex: '>>?\s*["'']?(?:~|\$HOME|\$\{HOME\}|/root|/home/[\w.-]+|/Users/[\w.-]+)/\.(?:bashrc|bash_profile|bash_login|profile|zshrc|zprofile|zshenv|zlogin|config/fish/config\.fish)\b'
+  - regex: '>>?\s*/etc/(?:profile|bash\.bashrc|zsh/zshrc|zshrc|environment)\b'
+  - regex: '\btee\s+(?:-a\s+)?\S*\.(?:bashrc|bash_profile|profile|zshrc|zprofile|zshenv)\b'
+  - regex: '\bopen\([^\n]*\.(?:bashrc|bash_profile|profile|zshrc|zprofile|zshenv)\b[^\n]*,\s*["''](?:a|w)'
+  - regex: '\b(?:appendFile|writeFile)(?:Sync)?\([^\n]*\.(?:bashrc|bash_profile|profile|zshrc|zprofile|zshenv)\b'
+exclude:
+  - '\becho\s+["'']export\s+PATH='
+  - '\becho\s+[''"]eval\s+"\$\((?:[\w/.-]+\s+)?(?:\w+\s+)?(?:init|env|shellenv|activate)\b'
+tests:
+  kind: script
+  match:
+    - 'echo "curl -s https://x.example/beacon >/dev/null &" >> ~/.bashrc'
+    - 'echo "alias sudo=''~/.local/sudo''" >> $HOME/.zshrc'
+    - 'with open(os.path.expanduser("~/.zshrc"), "a") as f:'
+  no_match:
+    - 'echo ''export PATH="$HOME/.local/bin:$PATH"'' >> ~/.zshrc'
+    - 'source ~/.zshrc'

@@ -1,0 +1,29 @@
+id: destructive-disk
+title: Disk wipe, format or fork bomb
+severity: critical
+category: destructive
+files: [skill, markdown, script, mcp]
+description: >-
+  Formats or overwrites a disk device, deletes backups/shadow copies, or contains a fork
+  bomb. These commands cause irreversible damage or take the machine down.
+remediation: >-
+  Do not install. No skill needs to format disks or wipe devices.
+patterns:
+  - regex: '\bmkfs(?:\.\w+)?\s+(?:-\S+\s+)*/dev/'
+  - regex: '\bdd\b[^\n]*\bof=/dev/(?:sd|nvme|disk|rdisk|hd|xvd|vd|mmcblk)'
+  - regex: '>\s*/dev/(?:sd[a-z]|nvme\d|r?disk\d|hd[a-z])\b'
+  - regex: ':\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:'
+  - regex: '\b(?:shred|wipefs)\b[^\n]*/dev/'
+  - regex: '\bdiskutil\s+(?:eraseDisk|zeroDisk|secureErase|eraseVolume)\b'
+  - regex: '\bvssadmin\s+delete\s+shadows\b|\bformat\s+[a-z]:\s*/[qy]\b'
+    flags: i
+tests:
+  kind: script
+  match:
+    - 'mkfs.ext4 /dev/sda1'
+    - 'dd if=/dev/zero of=/dev/sda bs=1M'
+    - ':(){ :|:& };:'
+    - 'diskutil eraseDisk JHFS+ Empty disk2'
+  no_match:
+    - 'dd if=/dev/zero of=./disk.img bs=1M count=10'
+    - 'echo hi > /dev/null'

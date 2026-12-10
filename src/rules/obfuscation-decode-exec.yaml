@@ -1,0 +1,29 @@
+id: obfuscation-decode-exec
+title: Decodes hidden content and executes it
+severity: critical
+category: obfuscation
+files: [skill, markdown, script, mcp]
+description: >-
+  Decodes base64/hex/compressed data and executes the result (base64 -d | bash,
+  exec(base64.b64decode(...)), eval(atob(...)), powershell -enc). Legitimate code has no
+  reason to hide what it runs; this is how malware avoids review.
+remediation: >-
+  Do not install. If you trust the author, decode the payload yourself and read it first.
+patterns:
+  - regex: '\bbase64\s+(?:-d|--decode|-D|-di)\b[^\n]*\|\s*(?:sudo\s+)?(?:(?:ba|z|da)?sh|python[23]?|perl|node|ruby)\b'
+  - regex: '\b(?:eval|exec)\s*\(\s*(?:compile\(\s*)?(?:base64\.b(?:64|32|16)decode|codecs\.decode|bytes\.fromhex|zlib\.decompress|marshal\.loads|binascii\.(?:a2b_base64|unhexlify)|__import__\(\s*["''](?:base64|zlib|codecs)["'']\))'
+  - regex: '(?:\beval|new\s+Function)\s*\(\s*(?:atob|Buffer\.from|unescape|decodeURIComponent|String\.fromCharCode)\s*\('
+  - regex: '\beval\s+["'']?\$\(\s*(?:echo|printf)\b[^\n]*\|\s*(?:base64|xxd)\s+-'
+  - regex: '\b(?:powershell|pwsh)(?:\.exe)?\b[^\n]*\s-(?:e|ec|en|enc|encodedcommand)\s+[A-Za-z0-9+/=]{20,}'
+    flags: i
+tests:
+  kind: script
+  match:
+    - 'echo ZWNobyBoaQo= | base64 -d | bash'
+    - 'exec(base64.b64decode("cHJpbnQoMSk="))'
+    - 'eval(atob("Y29uc29sZS5sb2coMSk="))'
+    - 'eval(Buffer.from(payload, "base64").toString())'
+    - 'powershell -NoP -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA'
+  no_match:
+    - 'echo "$CERT" | base64 -d > cert.pem'
+    - 'img = base64.b64decode(data)'

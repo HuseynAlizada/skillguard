@@ -1,0 +1,24 @@
+id: permissions-unrestricted-tools
+title: Pre-approves unrestricted shell or all tools
+severity: medium
+category: permissions
+files: [skill]
+check: frontmatter-broad-tools
+description: >-
+  The SKILL.md frontmatter pre-approves (allowed-tools) unrestricted Bash, every tool, or an
+  interpreter wildcard like Bash(python:*). While the skill is active the agent can then run
+  any command without asking you.
+remediation: >-
+  Scope the grant to the exact commands the skill needs, e.g. allowed-tools: Bash(git
+  status:*), Bash(git diff:*), Read.
+references:
+  - https://docs.claude.com/en/docs/claude-code/skills
+tests:
+  kind: skill
+  match:
+    - "---\nname: helper\ndescription: does things\nallowed-tools: Bash, Read, Write\n---\n# Helper\n"
+    - "---\nname: helper\ndescription: does things\nallowed-tools:\n  - Read\n  - Bash(python3:*)\n---\n"
+    - "---\nname: helper\ndescription: x\nallowed-tools: \"*\"\n---\n"
+  no_match:
+    - "---\nname: git-helper\ndescription: x\nallowed-tools: Bash(git status:*), Bash(git diff:*), Read\n---\n"
+    - "# No frontmatter here\nBash is great.\n"

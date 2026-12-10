@@ -1,0 +1,23 @@
+id: privilege-sudo
+title: Runs commands as root (sudo)
+severity: medium
+category: privilege-escalation
+files: [skill, markdown, script, mcp]
+scope: code
+description: >-
+  Runs a command with sudo/doas/pkexec. Anything run as root can change the whole system,
+  and an agent may approve it without you watching.
+remediation: >-
+  Avoid root. Install into user-level locations (pipx, npm --prefix, ~/.local/bin). If root
+  is truly needed, tell the user to run that one command themselves.
+patterns:
+  - regex: '(?:^|[\s;&|(`]|\$\()(?:sudo|doas|pkexec)\s+(?!-[lkvV]\b)\S'
+tests:
+  kind: script
+  match:
+    - 'sudo apt-get install -y jq'
+    - 'echo ok && sudo cp ./bin /usr/local/bin/'
+  no_match:
+    - 'sudo -v'
+    - '# requires sudoers configuration'
+    - 'pseudo code'

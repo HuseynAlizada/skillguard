@@ -1,0 +1,60 @@
+name: New rule
+description: Propose a new detection rule
+title: '[rule] '
+labels: [rule, enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Rules are YAML files in `src/rules/`. If you can, open a PR directly — see
+        [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#add-a-rule-in-5-minutes). Please do **not**
+        paste live malware or real credentials; inert strings are enough.
+  - type: input
+    id: id
+    attributes:
+      label: Proposed rule id
+      description: kebab-case, prefixed by category (e.g. `exfil-dns-tunnel`)
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [critical, high, medium, low]
+    validations:
+      required: true
+  - type: dropdown
+    id: files
+    attributes:
+      label: Applies to
+      multiple: true
+      options: [skill (SKILL.md), markdown, script, mcp]
+    validations:
+      required: true
+  - type: textarea
+    id: threat
+    attributes:
+      label: What attack does it catch?
+      description: Explain the risk in one or two sentences. Links to write-ups are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: match
+    attributes:
+      label: Examples that SHOULD match
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: nomatch
+    attributes:
+      label: Legitimate examples that must NOT match
+      description: The most important part. Low false positives are a core goal.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: regex
+    attributes:
+      label: Suggested pattern (optional)
+      render: yaml

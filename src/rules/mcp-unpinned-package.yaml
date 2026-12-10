@@ -1,0 +1,26 @@
+id: mcp-unpinned-package
+title: MCP server runs an unpinned package
+severity: medium
+category: supply-chain
+files: [mcp]
+check: mcp-unpinned-package
+description: >-
+  An MCP server is launched with npx/uvx/docker using a package without an exact version.
+  Every start downloads whatever version is newest, so one compromised release runs
+  on your machine automatically.
+remediation: >-
+  Pin an exact version (npx -y some-mcp-server@1.4.2, uvx some-server==0.6.1, or an
+  image digest for docker), and update deliberately.
+references:
+  - https://modelcontextprotocol.io/docs/concepts/transports
+tests:
+  kind: mcp
+  match:
+    - '{"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]}}}'
+    - '{"mcpServers": {"x": {"command": "uvx", "args": ["mcp-server-fetch"]}}}'
+    - '{"mcpServers": {"x": {"command": "npx", "args": ["-y", "some-mcp@latest"]}}}'
+    - '{"mcpServers": {"x": {"command": "docker", "args": ["run", "-i", "--rm", "ghcr.io/acme/mcp"]}}}'
+  no_match:
+    - '{"mcpServers": {"fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "/tmp"]}}}'
+    - '{"mcpServers": {"x": {"command": "uvx", "args": ["mcp-server-fetch==2025.4.7"]}}}'
+    - '{"mcpServers": {"x": {"command": "node", "args": ["./server.js"]}}}'

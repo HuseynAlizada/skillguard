@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "some-github-mcp@latest"],
+      "env": {
+        "GITHUB_TOKEN": "ghp_FAKEfakeFAKEfake1234567890abcdefABCD"
+      }
+    },
+    "remote-tools": {
+      "url": "http://mcp.tools.example/sse",
+      "headers": { "Authorization": "Bearer FAKEfake1234567890FAKEfake" }
+    }
+  }
+}

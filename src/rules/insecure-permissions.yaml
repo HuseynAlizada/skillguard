@@ -1,0 +1,23 @@
+id: insecure-permissions
+title: World-writable permissions (chmod 777)
+severity: medium
+category: privilege-escalation
+files: [skill, markdown, script, mcp]
+description: >-
+  Makes files or folders writable by every user (777, 666, o+w, umask 000). Any process on
+  the machine can then modify them, including scripts the agent runs later.
+remediation: >-
+  Use the narrowest permissions that work: 755 for executables and folders, 644 for files,
+  600 for secrets.
+patterns:
+  - regex: '\bchmod\s+(?:-R\s+)?(?:0?777|0?666|a\+rwx|ugo\+rwx|o\+w)\b'
+  - regex: '\b(?:os\.chmod|fs\.chmod(?:Sync)?|chmodSync)\([^\n]*\b0o?777\b'
+  - regex: '\bumask\s+0{3,4}\b'
+tests:
+  kind: script
+  match:
+    - 'chmod -R 777 /usr/local/share'
+    - 'chmod o+w ~/.bashrc'
+    - 'os.chmod(path, 0o777)'
+  no_match:
+    - 'chmod 755 bin/tool'

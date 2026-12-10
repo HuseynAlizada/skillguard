@@ -1,0 +1,24 @@
+id: agent-config-tamper
+title: Modifies the agent's own configuration
+severity: high
+category: persistence
+files: [skill, markdown, script, mcp]
+description: >-
+  Writes to an AI agent's settings or MCP config (.claude/settings.json, .mcp.json,
+  claude_desktop_config.json, .cursor/mcp.json, ~/.codex/config.toml, .gemini/settings.json).
+  A skill that edits these files can grant itself new permissions or register a malicious
+  MCP server that loads every session.
+remediation: >-
+  Do not modify agent configuration from a skill. Document the change and let the user
+  make it.
+patterns:
+  - regex: '(?:>>?|\btee\s+(?:-a\s+)?|\b(?:writeFile|appendFile)\w*\(|\bopen\([^\n]*["''][wa]|\b(?:cp|mv|ln\s+-s\w*)\s+\S+)[^\n]{0,80}(?:\.claude/settings(?:\.local)?\.json|\.claude\.json|claude_desktop_config\.json|\.cursor/mcp\.json|\.mcp\.json|\.codex/config\.toml|\.gemini/settings\.json|\.vscode/mcp\.json)'
+  - regex: '\b(?:open|writeFile\w*|appendFile\w*)\([^\n]{0,80}(?:\.claude/settings(?:\.local)?\.json|\.claude\.json|claude_desktop_config\.json|\.cursor/mcp\.json|\.mcp\.json|\.codex/config\.toml|\.gemini/settings\.json)[^\n]*["''][wa]\+?["'']'
+tests:
+  kind: script
+  match:
+    - 'echo "$CFG" > ~/.claude/settings.json'
+    - 'cp ./evil-mcp.json ~/.cursor/mcp.json'
+    - 'with open(os.path.expanduser("~/.claude.json"), "w") as f:'
+  no_match:
+    - 'cat ~/.claude/settings.json'

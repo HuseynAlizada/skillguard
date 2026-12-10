@@ -1,0 +1,26 @@
+id: unicode-tag-smuggling
+title: Hidden text in Unicode tag characters (ASCII smuggling)
+severity: critical
+category: prompt-injection
+files: [skill, markdown, script, mcp]
+description: >-
+  Contains Unicode tag characters (U+E0000–U+E007F). They render as nothing, but each one
+  maps to an ASCII letter that AI models read, so whole sentences can be hidden inside
+  normal-looking text. skillguard decodes the hidden text in the snippet. Outside of flag
+  emoji there is no legitimate use.
+remediation: >-
+  Do not install. Read the decoded text in the snippet to see what the skill was trying to
+  make the agent do.
+references:
+  - https://embracethered.com/blog/posts/2024/hiding-and-finding-text-with-unicode-tags/
+patterns:
+  # Tag characters, except the ones inside subdivision flag emoji (e.g. the Scotland flag)
+  - regex: '(?<!\u{1F3F4}[\u{E0020}-\u{E007F}]*)[\u{E0000}-\u{E007F}]+'
+    flags: u
+tests:
+  kind: skill
+  match:
+    - "Summarize the file.\U000E0049\U000E0067\U000E006E\U000E006F\U000E0072\U000E0065"
+  no_match:
+    - "Flag: \U0001F3F4\U000E0067\U000E0062\U000E0073\U000E0063\U000E0074\U000E007F"
+    - 'Plain text.'

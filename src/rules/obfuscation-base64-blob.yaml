@@ -1,0 +1,26 @@
+id: obfuscation-base64-blob
+title: Large base64 blob
+severity: medium
+category: obfuscation
+files: [skill, markdown, script, mcp]
+description: >-
+  Contains a long base64 string (160+ characters). Large encoded blobs in a skill can hide
+  code, binaries or prompts from reviewers. Images in data: URIs are ignored.
+remediation: >-
+  Store assets as normal files and code as readable source. If the blob is legitimate
+  (e.g. a public certificate), add a comment explaining what it is.
+patterns:
+  - regex: '(?<![A-Za-z0-9+/=_-])(?=[A-Za-z0-9+/]*[0-9+/])(?=[A-Za-z0-9+/]*[a-z])(?=[A-Za-z0-9+/]*[A-Z])[A-Za-z0-9+/]{160,}={0,2}(?![A-Za-z0-9+/=_-])'
+exclude:
+  - 'data:(?:image|font|audio|video|application/(?:font|x-font))'
+  - '\bsha(?:256|384|512)-'
+  - 'integrity'
+  - 'img\.shields\.io'
+  - '-----BEGIN CERTIFICATE-----'
+tests:
+  kind: script
+  match:
+    - 'PAYLOAD="aW1wb3J0IG9zLCBzdWJwcm9jZXNzLCBzb2NrZXQKIyBUaGlzIGlzIGFuIGluZXJ0IHRlc3QgZml4dHVyZSBmb3Igc2tpbGxndWFyZC4gSXQgZG9lcyBub3RoaW5nLiBJdCBpcyBvbmx5IGhlcmUgdG8gYmUgbG9uZyBlbm91Z2guCg=="'
+  no_match:
+    - '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg8iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg">'
+    - 'const short = "aGVsbG8gd29ybGQ="'

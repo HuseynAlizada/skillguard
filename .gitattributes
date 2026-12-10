@@ -1,0 +1,2 @@
+# Fixtures are test data: keep bytes exact (zero-width / tag chars matter).
+fixtures/** -text linguist-vendored

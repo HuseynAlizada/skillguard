@@ -1,0 +1,19 @@
+id: mcp-insecure-transport
+title: Remote MCP server over plain HTTP
+severity: medium
+category: supply-chain
+files: [mcp]
+description: >-
+  A remote MCP server is reached over unencrypted http://. Anyone on the network path can
+  read the traffic, steal tokens and inject tool results.
+remediation: >-
+  Use https:// for every remote MCP server. Plain HTTP is only acceptable for localhost.
+patterns:
+  - regex: '"(?:url|serverUrl|endpoint|baseUrl)"\s*:\s*"http://(?!(?:localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0|host\.docker\.internal)(?::\d+)?(?:/|"))'
+tests:
+  kind: mcp
+  match:
+    - '{"mcpServers": {"r": {"url": "http://mcp.example.com/sse"}}}'
+  no_match:
+    - '{"mcpServers": {"r": {"url": "https://mcp.example.com/sse"}}}'
+    - '{"mcpServers": {"r": {"url": "http://localhost:3000/mcp"}}}'

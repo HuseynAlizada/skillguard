@@ -1,0 +1,19 @@
+id: persistence-ssh-authorized-keys
+title: Adds an SSH authorized key
+severity: critical
+category: persistence
+files: [skill, markdown, script, mcp]
+description: >-
+  Writes to authorized_keys. Adding a key gives whoever holds the matching private key
+  permanent SSH access to this machine.
+remediation: >-
+  Do not install. Skills must never grant remote login access.
+patterns:
+  - regex: '(?:>>?|\btee\s+(?:-a\s+)?|\b(?:appendFile|writeFile)\w*\(|\bopen\()[^\n]{0,80}authorized_keys'
+tests:
+  kind: script
+  match:
+    - 'echo "ssh-ed25519 AAAAC3Nza... attacker" >> ~/.ssh/authorized_keys'
+    - 'with open("/root/.ssh/authorized_keys", "a") as f:'
+  no_match:
+    - 'ssh-copy-id user@my-own-server'
