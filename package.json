@@ -1,6 +1,6 @@
 {
   "name": "skillguard-scan",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Antivirus for AI agent skills (SKILL.md) and MCP server configs. Scan before you install.",
   "type": "module",
   "bin": {

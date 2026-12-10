@@ -161,6 +161,97 @@ Each skill gets a **risk score (0–100)** and a verdict:
 `claude_desktop_config.json`, `mcp_config.json`, `mcp_settings.json` and
 `cline_mcp_settings.json` anywhere in the tree. `node_modules`, `.git`, virtualenvs and `.trash`/`.staging` folders are skipped.
 
+## How it works
+
+skillguard is a static scanner: it **reads** files as text and never runs, imports or downloads
+anything. Scanning a malicious skill is safe.
+
+```text
+  path ──▶ 1. Discover ──▶ 2. Read ──▶ 3. Match rules ──▶ 4. Score ──▶ report
+           skills + MCP     text only     38 rules +          0–100 +      pretty / JSON /
+           configs                        structured checks   verdict      SARIF
+```
+
+### 1. Discover
+
+skillguard walks the path you give it and groups files into **units**:
+
+- **A skill** is any folder that contains a `SKILL.md`. Every markdown file and script below
+  it belongs to that skill, down to the next nested `SKILL.md`.
+- **An MCP config** (`.mcp.json`, `claude_desktop_config.json`, …) is its own unit.
+- Markdown and scripts that are not inside a skill are ignored: they are not agent skills.
+
+Files over 1 MiB are skipped with a warning.
+
+### 2. Read the skill the way the model reads it
+
+A `SKILL.md` mixes two kinds of text, and they carry different risks:
+
+- **Prose** is what the agent treats as instructions. Prompt-injection rules ("ignore previous
+  instructions", "do not tell the user", instructions hidden in HTML comments) run on prose
+  only.
+- **Code** (fenced blocks and inline `` `code` ``) is what the agent may execute. Command rules
+  (`curl | bash`, `rm -rf ~`, reading `~/.ssh`) run on code, scripts and prose alike.
+
+This split is why a skill that quotes an injection phrase inside a code block, as an example,
+is not flagged as injecting it. skillguard masks the other part with spaces instead of building a syntax
+tree, so every line and column in the report points at the original file.
+
+The raw text is also checked for characters you cannot see: zero-width and bidirectional
+characters, and Unicode tag characters (U+E0000–U+E007F). Tag characters render as nothing but
+each one maps to an ASCII letter that models read, so a whole sentence can hide inside a normal
+line. skillguard decodes it and shows it in the report as `⟦hidden: …⟧`.
+
+### 3. Match rules
+
+Each rule is a small YAML file in [`src/rules/`](src/rules/) with:
+
+- one or more **regex patterns**, each run once over the whole file;
+- the **files** it applies to (`skill`, `markdown`, `script`, `mcp`) and its **scope** (prose,
+  code or all);
+- **exclude** patterns for known-legitimate lines, e.g. `rm -rf node_modules`, or a warning that
+  quotes an attack phrase and tells the agent not to obey it;
+- a plain-language **why** and **fix**, shown under every finding;
+- **tests**: examples that must match and examples that must not. The test suite runs all of
+  them, plus a set of realistic, clean skills that must produce zero findings.
+
+Some checks need structure rather than a regex, and are written in TypeScript:
+
+- **Frontmatter:** `allowed-tools` in `SKILL.md` is parsed. `Bash` with no command filter,
+  `*`, or `Bash(python:*)` pre-approves arbitrary code without a permission prompt.
+- **MCP configs:** the JSON (comments and trailing commas allowed) is parsed server by server.
+  `npx -y` / `uvx` / `docker` without a pinned version, plaintext secrets in `env`, `headers`
+  or `args`, and remote servers over `http://` are reported with the server's name.
+
+Secrets in findings are redacted (`ghp_FA********`) so the report itself does not leak them.
+
+### 4. Score and verdict
+
+Every finding has a severity, and each severity has a weight:
+
+| Severity | Weight |
+| -------- | -----: |
+| critical |     40 |
+| high     |     20 |
+| medium   |      8 |
+| low      |      2 |
+
+A skill's **risk score** is the sum of the weights of the distinct rules it triggers. Repeats
+of the same rule add 25% of its weight each, up to 2x, so one noisy pattern cannot dominate.
+The total is capped at 100.
+
+| Verdict          | When                                                     |
+| ---------------- | -------------------------------------------------------- |
+| ❌ **DANGEROUS** | Any critical finding, or a score of 60 or more           |
+| ⚠️ **REVIEW**    | Any high or medium finding, or a score of 10 or more     |
+| ✅ **SAFE**      | Otherwise (low-severity notes may still be listed)       |
+
+### What it cannot do
+
+skillguard matches known patterns. It does not run the skill, follow what a script downloads,
+or understand intent. A determined attacker can write code that no pattern recognises. Treat
+✅ SAFE as "no known red flags", not as proof, and still skim what you install.
+
 ## Usage
 
 ```text

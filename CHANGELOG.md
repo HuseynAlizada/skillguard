@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- README: new "How it works" section (discovery, prose vs. code scanning, rule format,
+  structured checks, risk score and verdicts, limits)
+
 ## 0.1.0
 
 First release.
