@@ -166,10 +166,10 @@ export function buildProgram(): Command {
       'after',
       `
 Examples:
-  $ npx skillguard scan ~/.claude/skills
-  $ npx skillguard scan ./my-skill --fail-on high
-  $ npx skillguard scan . --sarif -o skillguard.sarif
-  $ npx skillguard scan claude_desktop_config.json`,
+  $ npx skillguard-scan scan ~/.claude/skills
+  $ npx skillguard-scan scan ./my-skill --fail-on high
+  $ npx skillguard-scan scan . --sarif -o skillguard.sarif
+  $ npx skillguard-scan scan claude_desktop_config.json`,
     )
     .action(async (target: string, flags: ScanFlags) => {
       process.exitCode = await runScan(target, flags);

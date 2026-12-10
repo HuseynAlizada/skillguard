@@ -7,13 +7,13 @@
 Find credential theft, data exfiltration, hidden shell commands and prompt injection in
 `SKILL.md` skills and MCP server configs before your coding agent runs them.
 
-[![npm](https://img.shields.io/npm/v/skillguard?color=brightgreen)](https://www.npmjs.com/package/skillguard)
+[![npm](https://img.shields.io/npm/v/skillguard-scan?color=brightgreen)](https://www.npmjs.com/package/skillguard-scan)
 [![CI](https://github.com/HuseynAlizada/skillguard/actions/workflows/ci.yml/badge.svg)](https://github.com/HuseynAlizada/skillguard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![offline](https://img.shields.io/badge/runs-100%25%20offline-informational)
 
 ```bash
-npx skillguard scan ~/.claude/skills
+npx skillguard-scan scan ~/.claude/skills
 ```
 
 <!-- Generate with: vhs demo.tape -->
@@ -51,20 +51,27 @@ skills and MCP configs:
 
 ```bash
 # Scan every skill you have installed
-npx skillguard scan ~/.claude/skills
+npx skillguard-scan scan ~/.claude/skills
 
 # Scan a skill before installing it
-git clone https://github.com/someone/cool-skill && npx skillguard scan cool-skill
+git clone https://github.com/someone/cool-skill && npx skillguard-scan scan cool-skill
 
 # Scan your MCP config
-npx skillguard scan ~/Library/Application\ Support/Claude/claude_desktop_config.json
+npx skillguard-scan scan ~/Library/Application\ Support/Claude/claude_desktop_config.json
 ```
 
 Requires Node.js 20+. Nothing to configure.
 
+The npm package is `skillguard-scan`. Install it globally to get the shorter `skillguard` command:
+
+```bash
+npm install -g skillguard-scan
+skillguard scan ~/.claude/skills
+```
+
 ## Example output
 
-Real output of `npx skillguard scan ./skills --severity high` (lines marked `…` are trimmed):
+Real output of `npx skillguard-scan scan ./skills --severity high` (lines marked `…` are trimmed):
 
 ```text
   skillguard v0.1.0 · antivirus for AI agent skills
@@ -133,7 +140,7 @@ Each skill gets a **risk score (0–100)** and a verdict:
 
 ## What it detects
 
-38 rules across 10 categories. Run `npx skillguard rules` for the full list.
+38 rules across 10 categories. Run `npx skillguard-scan rules` for the full list.
 
 | Category                  | Examples                                                                                                     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -219,9 +226,9 @@ Findings show up in **Security → Code scanning** and in the job summary. See
 ### Anywhere else
 
 ```bash
-npx skillguard scan . --fail-on high                    # fail the build
-npx skillguard scan . --sarif -o skillguard.sarif       # SARIF for any SARIF viewer
-npx skillguard scan . --json | jq '.summary'            # machine-readable
+npx skillguard-scan scan . --fail-on high                    # fail the build
+npx skillguard-scan scan . --sarif -o skillguard.sarif       # SARIF for any SARIF viewer
+npx skillguard-scan scan . --json | jq '.summary'            # machine-readable
 ```
 
 ### Programmatic API

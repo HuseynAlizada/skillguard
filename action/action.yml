@@ -59,7 +59,7 @@ runs:
             if [ -f "$pkg" ]; then SG_VERSION=$(node -p "require('$pkg').version"); break; fi
           done
         fi
-        SG="skillguard@${SG_VERSION:-latest}"
+        SG="skillguard-scan@${SG_VERSION:-latest}"
         args=(scan "$SG_PATH" --severity "$SG_SEVERITY" --fail-on "$SG_FAIL_ON")
         if [ -n "$SG_IGNORE" ]; then args+=(--ignore "$SG_IGNORE"); fi
 

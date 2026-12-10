@@ -34,4 +34,4 @@ body:
     id: version
     attributes:
       label: skillguard version
-      placeholder: npx skillguard --version
+      placeholder: npx skillguard-scan --version
