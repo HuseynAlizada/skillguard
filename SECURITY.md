@@ -3,7 +3,7 @@
 ## Reporting a vulnerability in skillguard
 
 Please **do not open a public issue**. Use
-[GitHub private vulnerability reporting](https://github.com/OWNER/skillguard/security/advisories/new).
+[GitHub private vulnerability reporting](https://github.com/HuseynAlizada/skillguard/security/advisories/new).
 You should get a reply within 72 hours.
 
 In scope:
@@ -18,7 +18,7 @@ In scope:
 
 A skill that is clearly malicious but gets no findings is a **false negative**. Unless it comes
 from a bug in skillguard itself (see above), please report it with the
-[false positive / false negative template](https://github.com/OWNER/skillguard/issues/new?template=false-positive.yml)
+[false positive / false negative template](https://github.com/HuseynAlizada/skillguard/issues/new?template=false-positive.yml)
 or, better, a PR with a new rule. Include an **inert** reproduction, never live malware.
 
 ## What skillguard is and is not

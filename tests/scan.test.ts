@@ -37,6 +37,8 @@ describe('discovery', () => {
       'skills/a/nested/SKILL.md': '# nested',
       'skills/a/nested/x.py': 'print(1)',
       'skills/a/node_modules/dep/index.js': 'evil()',
+      'skills/.trash/old/SKILL.md': '# deleted copy',
+      'skills/.staging/1/b/SKILL.md': '# half-synced copy',
       'loose/script.sh': 'echo not part of a skill',
       '.cursor/mcp.json': '{}',
       'image.png': 'x',

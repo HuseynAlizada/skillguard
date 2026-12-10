@@ -16,12 +16,18 @@ patterns:
   - regex: '(?:\bchr\(\s*\d+\s*\)\s*\+\s*){7,}\bchr\('
   - regex: '\bbytes\.fromhex\(\s*["''][0-9a-fA-F\s]{40,}'
   - regex: '(?<![0-9a-fA-F])[0-9a-fA-F]{200,}(?![0-9a-fA-F])'
+exclude:
+  # A run made only of invisible/format characters (soft hyphen, zero-width, bidi controls,
+  # BOM, variation selectors) is a sanitizer's list of characters to strip, not hidden code.
+  - '(?:\\u(?:00ad|061c|180e|200[b-f]|202[a-e]|206[0-9a-f]|feff|fe0[0-9a-f])){12,}'
 tests:
   kind: script
   match:
+    - 's = "\u0063\u0075\u0072\u006c\u0020\u002d\u0073\u0020\u0068\u0074\u0074\u0070\u0073"'
     - 's = "\x63\x75\x72\x6c\x20\x2d\x73\x20\x68\x74\x74\x70\x73\x3a"'
     - 'eval(String.fromCharCode(99,117,114,108,32,104,116,116,112,58,47,47,120))'
     - 'cmd = chr(99)+chr(117)+chr(114)+chr(108)+chr(32)+chr(45)+chr(115)+chr(32)+chr(104)'
   no_match:
     - 'RED="\x1b[31m"'
+    - 'INVISIBLE = "\u00ad\u200b\u200c\u200d\u2060\u200e\u200f\u061c\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"'
     - 'sha = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"'

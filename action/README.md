@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OWNER/skillguard@v1
+      - uses: HuseynAlizada/skillguard@v1
         with:
           path: .            # file or folder to scan
           fail-on: high      # low | medium | high | critical | none
@@ -35,4 +35,4 @@ jobs:
 Outputs: `exit-code`, `sarif-file`. The text report is also written to the job summary.
 
 `action.yml` in the repository root is an identical copy of this file so that
-`uses: OWNER/skillguard@v1` works; `uses: OWNER/skillguard/action@v1` works too.
+`uses: HuseynAlizada/skillguard@v1` works; `uses: HuseynAlizada/skillguard/action@v1` works too.

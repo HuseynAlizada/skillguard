@@ -9,7 +9,7 @@ Thanks for helping make agent skills safer! The most valuable contributions are,
 ## Setup
 
 ```bash
-git clone https://github.com/OWNER/skillguard && cd skillguard
+git clone https://github.com/HuseynAlizada/skillguard && cd skillguard
 npm install
 npm test              # ~400 tests, a few seconds
 npm run dev -- scan fixtures   # run the CLI from source

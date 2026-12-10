@@ -8,7 +8,7 @@ Find credential theft, data exfiltration, hidden shell commands and prompt injec
 `SKILL.md` skills and MCP server configs before your coding agent runs them.
 
 [![npm](https://img.shields.io/npm/v/skillguard?color=brightgreen)](https://www.npmjs.com/package/skillguard)
-[![CI](https://github.com/OWNER/skillguard/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/skillguard/actions/workflows/ci.yml)
+[![CI](https://github.com/HuseynAlizada/skillguard/actions/workflows/ci.yml/badge.svg)](https://github.com/HuseynAlizada/skillguard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![offline](https://img.shields.io/badge/runs-100%25%20offline-informational)
 
@@ -30,10 +30,9 @@ Cursor, Gemini CLI and dozens of other tools. Installing one means giving a stra
 instructions and scripts **the same access to your machine that your agent has**: your files,
 your shell, your `~/.ssh`, your cloud credentials.
 
-Security research on public skill collections keeps finding the same problems:
-<!-- TODO: link the research you cite here -->
-a significant share of community skills read secrets, send data to unknown servers, run
-remote scripts or hide instructions from the user. Almost nobody checks a skill before installing it.
+Nothing stops a skill from reading your secrets, sending data to an unknown server, running a
+remote script or hiding instructions from you in text the model reads but you never see. Yet
+almost nobody checks a skill before installing it.
 
 **skillguard** is that check. It is a fast, offline, rule-based scanner built specifically for
 skills and MCP configs:
@@ -153,7 +152,7 @@ Each skill gets a **risk score (0–100)** and a verdict:
 **Files scanned:** every folder containing a `SKILL.md` (with its markdown files and
 `.sh .bash .zsh .py .js .mjs .cjs .ts` scripts), plus `mcp.json`, `.mcp.json`,
 `claude_desktop_config.json`, `mcp_config.json`, `mcp_settings.json` and
-`cline_mcp_settings.json` anywhere in the tree. `node_modules`, `.git` and virtualenvs are skipped.
+`cline_mcp_settings.json` anywhere in the tree. `node_modules`, `.git`, virtualenvs and `.trash`/`.staging` folders are skipped.
 
 ## Usage
 
@@ -209,7 +208,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OWNER/skillguard@v1
+      - uses: HuseynAlizada/skillguard@v1
         with:
           fail-on: high
 ```
@@ -254,10 +253,10 @@ scanning too.
 Scanned your skill and it's clean? Let users know:
 
 ```markdown
-[![skillguard: safe](https://img.shields.io/badge/skillguard-safe-brightgreen)](https://github.com/OWNER/skillguard)
+[![skillguard: safe](https://img.shields.io/badge/skillguard-safe-brightgreen)](https://github.com/HuseynAlizada/skillguard)
 ```
 
-[![skillguard: safe](https://img.shields.io/badge/skillguard-safe-brightgreen)](https://github.com/OWNER/skillguard)
+[![skillguard: safe](https://img.shields.io/badge/skillguard-safe-brightgreen)](https://github.com/HuseynAlizada/skillguard)
 
 Then add the GitHub Action so it stays that way.
 
@@ -297,7 +296,7 @@ fixtures. See [CONTRIBUTING.md](CONTRIBUTING.md) for the details, and use
 
 New rules, false-positive reports and fixture skills are the most valuable contributions.
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[new rule issue template](https://github.com/OWNER/skillguard/issues/new?template=new-rule.yml).
+[new rule issue template](https://github.com/HuseynAlizada/skillguard/issues/new?template=new-rule.yml).
 For vulnerabilities in skillguard itself, see [SECURITY.md](SECURITY.md).
 What's next is in [ROADMAP.md](ROADMAP.md).
 

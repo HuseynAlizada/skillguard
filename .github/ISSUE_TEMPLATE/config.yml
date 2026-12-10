@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a vulnerability in skillguard itself
-    url: https://github.com/OWNER/skillguard/security/advisories/new
+    url: https://github.com/HuseynAlizada/skillguard/security/advisories/new
     about: Please report security issues privately, see SECURITY.md.

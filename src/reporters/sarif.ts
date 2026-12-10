@@ -21,7 +21,7 @@ const SECURITY_SEVERITY: Record<Severity, string> = {
   low: '3.0',
 };
 
-export const INFO_URI = 'https://github.com/OWNER/skillguard';
+export const INFO_URI = 'https://github.com/HuseynAlizada/skillguard';
 
 export function toSarif(result: ScanResult, rules: Rule[], cwd = process.cwd()): string {
   const ruleIndex = new Map(rules.map((r, i) => [r.id, i]));

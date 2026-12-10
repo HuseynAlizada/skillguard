@@ -35,12 +35,19 @@ export const MCP_FILENAMES = [
   'cline_mcp_settings.json',
 ];
 
-/** Always skipped: dependency and VCS folders are never part of a skill's own code. */
+/**
+ * Always skipped: dependency and VCS folders are never part of a skill's own code, and
+ * trash/staging folders hold deleted or half-synced copies that no agent loads (scanning
+ * them only reports the same skill several times).
+ */
 export const DEFAULT_IGNORES = [
   '**/node_modules/**',
   '**/.git/**',
   '**/.venv/**',
   '**/__pycache__/**',
+  '**/.trash/**',
+  '**/.Trash/**',
+  '**/.staging/**',
 ];
 
 export interface DiscoveredFile {

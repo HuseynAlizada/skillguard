@@ -50,10 +50,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/skillguard.git"
+    "url": "git+https://github.com/HuseynAlizada/skillguard.git"
   },
-  "homepage": "https://github.com/OWNER/skillguard#readme",
-  "bugs": "https://github.com/OWNER/skillguard/issues",
+  "homepage": "https://github.com/HuseynAlizada/skillguard#readme",
+  "bugs": "https://github.com/HuseynAlizada/skillguard/issues",
   "dependencies": {
     "commander": "^15.1.0",
     "fast-glob": "^3.3.3",
